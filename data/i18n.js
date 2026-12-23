@@ -20,7 +20,7 @@ export const T = {
     },
     nav: {
       menu: 'МЕНЮ', close: 'ЗАКРЫТЬ',
-      items: ['Бренды', 'О нас', 'География', 'Контакты'],
+      items: ['О нас', 'География', 'Бренды', 'Контакты'],
       cta: 'Связаться с нами', call: 'Позвонить', wa: 'WhatsApp'
     },
     hero: {
@@ -114,7 +114,7 @@ export const T = {
     },
     nav: {
       menu: 'MENU', close: 'CLOSE',
-      items: ['Brands', 'About', 'Reach', 'Contact'],
+      items: ['About', 'Reach', 'Brands', 'Contact'],
       cta: 'Contact us', call: 'Call us', wa: 'WhatsApp'
     },
     hero: {

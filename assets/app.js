@@ -1,5 +1,5 @@
-import { BRANDS } from '../data/brands.js?v=16';
-import { EXTRA_LOGOS } from '../data/logos.js?v=2';
+import { BRANDS } from '../data/brands.js?v=34';
+import { EXTRA_LOGOS } from '../data/logos.js?v=3';
 import { PLACES } from '../data/geo.js?v=9';
 import { T, LANGS, DEFAULT_LANG, CONTACT } from '../data/i18n.js?v=14';
 
@@ -68,8 +68,8 @@ const ICONS = {
 };
 
 /* ───────────────────────── логотип ───────────────────────── */
-const LOGO = 'assets/logo.svg';
-const MARK = 'assets/logo-mark.svg';
+const LOGO = 'https://pub-e676f29659e544159aac8f00f55e8b73.r2.dev/logo.svg';
+const MARK = 'https://pub-e676f29659e544159aac8f00f55e8b73.r2.dev/logo-mark.svg';
 const brandmark = () => `<a class="brandmark" href="#home" aria-label="${esc(t().company)}">
   <img class="brandmark__mark" src="${MARK}" alt="" width="650" height="212">
   <span class="brandmark__text">${esc(t().company)}</span>
@@ -78,8 +78,10 @@ const brandmark = () => `<a class="brandmark" href="#home" aria-label="${esc(t()
 /* ───────────────────────── каркас сторінки ───────────────────────── */
 const waLink = (msg) => `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(msg)}`;
 const tgLink = () => `https://t.me/${CONTACT.telegram}`;
-const NAV_TARGETS = ['#brands', '#about', '#map', '#contacts'];
-const LOGO_CUE = 17.7;   /* секунда ролика, на якій кадр притемнений під логотип */
+const NAV_TARGETS = ['#about', '#map', '#brands', '#contacts'];
+const LOGO_CUE = 16.9;   /* секунда ролика, на якій ставимо відео на паузу й показуємо логотип —
+  обрана навмисно ДО вшитого в ролик затемнення (яке починається ~17с і до кінця кадр лишається
+  темним); тут кадр ще такий самий яскравий, як і під час звичайного програвання */
 
 function gate() {
   const g = t().gate;
@@ -106,7 +108,7 @@ function topbar() {
     <div class="langs" role="group" aria-label="Language">
       ${LANGS.map((l) => `<button data-lang="${l}" aria-current="${l === lang}">${l.toUpperCase()}</button>`).join('')}
     </div>
-    <a class="btn btn--primary" href="#contacts" data-cta>${esc(n.cta)}</a>
+    <a class="btn btn--ghost" href="#contacts" data-cta>${esc(n.cta)}</a>
     <button class="menu-btn" id="menu-open" aria-haspopup="dialog">
       <span class="menu-btn__bars" aria-hidden="true"><i></i><i></i></span>${esc(n.menu)}
     </button>
@@ -143,12 +145,27 @@ function menu() {
   </div>`;
 }
 
+/* ───────────────────────── збільшення пляшки по кліку (фото + весь текст) ───────────────────────── */
+function imgzoom() {
+  return `<div class="imgzoom" id="imgzoom" role="dialog" aria-modal="true" aria-label="Zoom" hidden>
+    <div class="imgzoom__box">
+      <button class="imgzoom__close" id="imgzoom-close" aria-label="Close">&times;</button>
+      <span class="imgzoom__shot"><img id="imgzoom-img" src="" alt=""></span>
+      <div class="imgzoom__info" id="imgzoom-info"></div>
+    </div>
+  </div>`;
+}
+
 function footer() {
   const f = t().footer;
+  const n = t().nav;
   return `<footer class="footer">
     <div class="wrap">
-      <div class="footer__row">
+      <div class="footer__row footer__row--top">
         <img class="footer__logo" src="${LOGO}" alt="${esc(t().company)}" width="805" height="362">
+        <nav class="footer__nav">
+          ${n.items.map((it, i) => `<a href="${NAV_TARGETS[i]}">${esc(it)}</a>`).join('')}
+        </nav>
         <div class="menu__contacts">
           <a href="tel:${CONTACT.phoneHref}">${esc(CONTACT.phone)}</a>
           <span>${esc(f.addr)}</span>
@@ -183,19 +200,19 @@ function home() {
   return `
   <section class="hero" id="home">
     <div class="hero__bg">
-      <video class="hero__video" poster="assets/hero-bare-poster.jpg" autoplay muted playsinline preload="metadata">
-        <source src="assets/hero-bare.webm" type="video/webm">
-        <source src="assets/hero-bare.mp4" type="video/mp4">
+      <video class="hero__video" poster="https://pub-e676f29659e544159aac8f00f55e8b73.r2.dev/hero-bare-poster.jpg" autoplay muted playsinline preload="metadata">
+        <source src="https://pub-e676f29659e544159aac8f00f55e8b73.r2.dev/hero-bare.webm" type="video/webm">
+        <source src="https://pub-e676f29659e544159aac8f00f55e8b73.r2.dev/hero-bare.mp4" type="video/mp4">
       </video>
-      <img class="hero__logo" src="assets/hero-logo.png"
-           srcset="assets/hero-logo.png 1x, assets/hero-logo@2x.png 2x"
+      <img class="hero__logo" src="https://pub-e676f29659e544159aac8f00f55e8b73.r2.dev/hero-logo.png"
+           srcset="https://pub-e676f29659e544159aac8f00f55e8b73.r2.dev/hero-logo.png 1x, https://pub-e676f29659e544159aac8f00f55e8b73.r2.dev/hero-logo%402x.png 2x"
            alt="${esc(d.company)}">
     </div>
     <div class="hero__wrap">
       <h1 class="display hero__title">${d.hero.headline.map(esc).join('<br>')}</h1>
       <div class="hero__actions">
-        <a class="btn btn--primary" href="#contacts">${esc(d.nav.cta)}</a>
-        <a class="btn btn--ghost" href="#brands">${esc(d.hero.cta2)}</a>
+        <a class="btn btn--primary btn--uniform" href="#contacts">${esc(d.nav.cta)}</a>
+        <a class="btn btn--ghost btn--uniform" href="#brands">${esc(d.hero.cta2)}</a>
       </div>
       <div class="hero__scroll"><i></i>${esc(d.hero.scroll)}</div>
     </div>
@@ -243,7 +260,7 @@ function home() {
           <p class="map__lead">${esc(d.map.lead)}</p>
         </div>
         <div class="worldmap">
-          <img class="globe-img" src="assets/globe.svg" alt="">
+          <img class="globe-img" src="https://pub-e676f29659e544159aac8f00f55e8b73.r2.dev/globus-wine.svg" alt="">
           ${PLACES.map((p) => `
             <div class="geopin" style="left:${p.pin.x}%;top:${p.pin.y}%">
               <button class="geopin__head" type="button" aria-expanded="false">
@@ -266,14 +283,14 @@ function home() {
       <p class="lead" style="margin-top:20px">${esc(d.brands.lead)}</p>
       <div class="brands">
         ${BRANDS.map((b) => `
-          <a class="bcard${b.photo ? ' bcard--photo' : ''}" href="#brand-${b.id}">
+          <a class="bcard" href="#brand-${b.id}">
             <span class="bcard__shot">${b.photo
               ? `<img src="${b.photo}" alt="${esc(b.name)}">`
               : bottleSVG(b.cat, b.glass, b.cap, b.label, b.name.split(' ')[0], true)}</span>
-            <span>
+            <span class="bcard__body">
               <h3 class="bcard__name">${esc(b.name)}</h3>
               <span class="bcard__tag">${esc(b.tagline[lang])}</span>
-              <span class="bcard__go">${esc(d.brands.open)} ${ICONS.arrow}</span>
+              <span class="bcard__go btn btn--uniform">${esc(d.brands.open)}</span>
             </span>
           </a>`).join('')}
       </div>
@@ -337,7 +354,7 @@ function brandPage(b) {
             ${ln.items.map((it) => `
               <article class="bottle"${it.shotWidth ? ` style="grid-template-columns:${it.shotWidth}px 1fr"` : ''}>
                 <span class="bottle__shot"${it.shotHeight ? ` style="height:${it.shotHeight}px"` : ''}>${it.photo
-                  ? `<img src="${it.photo}" alt="${esc(it.name)}">`
+                  ? `<img src="${it.photo}" alt="${esc(it.name)}" class="is-zoomable" data-zoom="${it.photo}" tabindex="0" role="button" aria-label="${esc(it.name)}">`
                   : bottleSVG(b.cat, it.color, b.cap, b.label, it.name.split(' ').pop())}</span>
                 <div>
                   <h4>${esc(it.name)}</h4>
@@ -365,8 +382,8 @@ function brandPage(b) {
         <h3>${esc(b.name)}</h3>
         <p>${esc(p.ctaLead)}</p>
         <div class="brandcta__actions">
-          <a class="btn btn--primary" href="#contacts">${esc(p.price)}</a>
-          <a class="btn btn--ghost" href="assets/${b.id}.pdf" target="_blank" rel="noopener">${ICONS.pdf} ${esc(p.pdf)}</a>
+          <a class="btn btn--primary btn--uniform" href="#contacts">${esc(p.price)}</a>
+          <a class="btn btn--ghost btn--uniform" href="assets/${b.id}.pdf" target="_blank" rel="noopener">${ICONS.pdf} ${esc(p.pdf)}</a>
           <a class="btn btn--ghost btn--next" href="#brand-${next.id}">${esc(p.next)}: ${esc(next.name)} ${ICONS.arrow}</a>
         </div>
       </div>
@@ -400,7 +417,7 @@ function render(force) {
 
   document.documentElement.lang = t().html;
   document.title = `${t().company} — ${t().hero.kicker}`;
-  root.innerHTML = topbar() + menu() +
+  root.innerHTML = topbar() + menu() + imgzoom() +
     `<main id="main">${route.type === 'brand' ? brandPage(route.brand) : home()}</main>` + footer() +
     `<a class="fab" href="${waLink(t().nav.cta)}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICONS.wa}</a>`;
   painted = key;
@@ -417,12 +434,20 @@ function render(force) {
 }
 
 function bind() {
-  // Логотип у герої виринає на 17.7 с ролика — тоді кадр уже притемнений.
-  // Рахуємо за часом самого відео, а не таймером: буферизація не зіб'є момент.
+  // Логотип у герої виринає на LOGO_CUE с ролика. Відео в цей момент ставимо на
+  // паузу й лишаємо застиглим на цьому яскравому кадрі — далі в файлі йде вшите
+  // затемнення, яке нам не потрібне. Рахуємо за часом самого відео, а не
+  // таймером: буферизація не зіб'є момент.
   const heroVideo = root.querySelector('.hero__video');
   if (heroVideo) {
     const hero = heroVideo.closest('.hero');
-    const sync = () => { if (heroVideo.currentTime >= LOGO_CUE) hero.classList.add('hero--logo'); };
+    const sync = () => {
+      if (heroVideo.currentTime >= LOGO_CUE) {
+        heroVideo.removeEventListener('timeupdate', sync);
+        heroVideo.pause();
+        hero.classList.add('hero--logo');
+      }
+    };
     heroVideo.addEventListener('timeupdate', sync);
     // Якщо автозапуск не спрацював, показуємо логотип на постері.
     heroVideo.play().catch(() => hero.classList.add('hero--logo'));
@@ -451,11 +476,52 @@ function bind() {
   const m = document.getElementById('menu');
   const open = document.getElementById('menu-open');
   const close = document.getElementById('menu-close');
-  const toggle = (on) => { m.hidden = !on; document.body.style.overflow = on ? 'hidden' : ''; if (on) close.focus(); else open.focus(); };
+  const toggle = (on) => {
+    document.body.style.overflow = on ? 'hidden' : '';
+    if (on) {
+      m.hidden = false;
+      requestAnimationFrame(() => requestAnimationFrame(() => m.classList.add('is-open')));
+      close.focus();
+    } else {
+      m.classList.remove('is-open');
+      open.focus();
+      setTimeout(() => { if (!m.classList.contains('is-open')) m.hidden = true; }, 350);
+    }
+  };
   open.addEventListener('click', () => toggle(true));
   close.addEventListener('click', () => toggle(false));
   m.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', () => toggle(false)));
   closeMenu = () => { if (!m.hidden) toggle(false); };
+
+  // збільшення пляшки по кліку — фото плюс увесь текст картки (назва, специфікація, опис)
+  const zoomEl = document.getElementById('imgzoom');
+  if (zoomEl) {
+    const zoomImg = document.getElementById('imgzoom-img');
+    const zoomInfo = document.getElementById('imgzoom-info');
+    const zoomClose = document.getElementById('imgzoom-close');
+    const openZoom = (img) => {
+      zoomImg.src = img.dataset.zoom;
+      zoomImg.alt = img.alt || '';
+      const info = img.closest('.bottle')?.querySelector(':scope > div');
+      zoomInfo.innerHTML = info ? info.innerHTML : '';
+      zoomEl.hidden = false;
+      document.body.style.overflow = 'hidden';
+      zoomClose.focus();
+    };
+    const hideZoom = () => {
+      zoomEl.hidden = true;
+      zoomImg.src = '';
+      zoomInfo.innerHTML = '';
+      document.body.style.overflow = '';
+    };
+    root.querySelectorAll('[data-zoom]').forEach((img) => {
+      img.addEventListener('click', () => openZoom(img));
+      img.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openZoom(img); } });
+    });
+    zoomClose.addEventListener('click', hideZoom);
+    zoomEl.addEventListener('click', (e) => { if (e.target === zoomEl) hideZoom(); });
+    closeZoom = () => { if (!zoomEl.hidden) hideZoom(); };
+  }
 
   // форма: без бекенда. У продакшені — POST на свій ендпойнт або Telegram Bot API.
   const form = document.getElementById('lead-form');
@@ -501,6 +567,7 @@ function bind() {
 }
 
 let closeMenu = () => {};
+let closeZoom = () => {};
 function onScroll() {
   const bar = document.getElementById('topbar');
   if (bar) bar.classList.toggle('is-solid', window.scrollY > 40);
@@ -540,5 +607,5 @@ document.documentElement.classList.add('js');
 render();
 window.addEventListener('hashchange', () => render());
 window.addEventListener('scroll', onScroll, { passive: true });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeZoom(); closeMenu(); } });
 ageGate(() => {});
