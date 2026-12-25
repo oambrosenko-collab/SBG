@@ -79,9 +79,13 @@ const brandmark = () => `<a class="brandmark" href="#home" aria-label="${esc(t()
 const waLink = (msg) => `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(msg)}`;
 const tgLink = () => `https://t.me/${CONTACT.telegram}`;
 const NAV_TARGETS = ['#about', '#map', '#brands', '#contacts'];
-const LOOP_CUE = 16.9;   /* секунда ролика, з якої перемотуємо назад на 0 —
-  в самому файлі після цього моменту йде вшите затемнення до кінця, яке нам не потрібне;
-  обрана навмисно ДО нього, поки кадр ще такий самий яскравий, як і на початку ролика */
+/* Реальний рух (наливання напою) у ролику триває аж до ~19.7с — далі в файлі
+   вшитий застиглий кадр для старого варіанту з логотипом, який нам не потрібен.
+   Перший прохід показуємо повністю (весь ролик, з усім наливанням), а далі
+   крутимо по колу тільки сам момент наливання/бризок (TAIL_START → INTRO_END),
+   лого при цьому з'являється один раз і більше не зникає. */
+const INTRO_END = 19.7;
+const TAIL_START = 16.9;
 
 function gate() {
   const g = t().gate;
@@ -204,6 +208,9 @@ function home() {
         <source src="https://pub-e676f29659e544159aac8f00f55e8b73.r2.dev/hero-bare-hq.webm" type="video/webm">
         <source src="https://pub-e676f29659e544159aac8f00f55e8b73.r2.dev/hero-bare-hq.mp4" type="video/mp4">
       </video>
+      <img class="hero__logo" src="https://pub-e676f29659e544159aac8f00f55e8b73.r2.dev/hero-logo.png"
+           srcset="https://pub-e676f29659e544159aac8f00f55e8b73.r2.dev/hero-logo.png 1x, https://pub-e676f29659e544159aac8f00f55e8b73.r2.dev/hero-logo%402x.png 2x"
+           alt="${esc(d.company)}">
     </div>
     <div class="hero__wrap">
       <h1 class="display hero__title">${d.hero.headline.map(esc).join('<br>')}</h1>
@@ -431,14 +438,20 @@ function render(force) {
 }
 
 function bind() {
-  // Відео зациклюємо самі, не чекаючи природного кінця файла: на LOOP_CUE
-  // перемотуємо назад на 0, щоб глядач ніколи не побачив вшите в кінець
-  // затемнення. Рахуємо за часом самого відео, а не таймером: буферизація
-  // не зіб'є момент. Атрибут loop на <video> лишається як підстраховка.
+  // Перший прохід відео грає повністю (весь ролик, з усім наливанням). Щойно
+  // досягає INTRO_END (межа перед вшитим застиглим кадром), один раз вмикаємо
+  // лого назавжди і далі крутимо по колу лише сам момент наливання
+  // (TAIL_START → INTRO_END). Рахуємо за часом відео, а не таймером:
+  // буферизація не зіб'є момент. Атрибут loop на <video> лишається як підстраховка.
   const heroVideo = root.querySelector('.hero__video');
   if (heroVideo) {
+    const hero = heroVideo.closest('.hero');
+    let logoShown = false;
     heroVideo.addEventListener('timeupdate', () => {
-      if (heroVideo.currentTime >= LOOP_CUE) heroVideo.currentTime = 0;
+      if (heroVideo.currentTime >= INTRO_END) {
+        if (!logoShown) { logoShown = true; hero.classList.add('hero--logo'); }
+        heroVideo.currentTime = TAIL_START;
+      }
     });
     heroVideo.play().catch(() => {});
   }
