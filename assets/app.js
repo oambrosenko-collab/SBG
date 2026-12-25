@@ -79,9 +79,9 @@ const brandmark = () => `<a class="brandmark" href="#home" aria-label="${esc(t()
 const waLink = (msg) => `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(msg)}`;
 const tgLink = () => `https://t.me/${CONTACT.telegram}`;
 const NAV_TARGETS = ['#about', '#map', '#brands', '#contacts'];
-const LOGO_CUE = 16.9;   /* секунда ролика, на якій ставимо відео на паузу й показуємо логотип —
-  обрана навмисно ДО вшитого в ролик затемнення (яке починається ~17с і до кінця кадр лишається
-  темним); тут кадр ще такий самий яскравий, як і під час звичайного програвання */
+const LOOP_CUE = 16.9;   /* секунда ролика, з якої перемотуємо назад на 0 —
+  в самому файлі після цього моменту йде вшите затемнення до кінця, яке нам не потрібне;
+  обрана навмисно ДО нього, поки кадр ще такий самий яскравий, як і на початку ролика */
 
 function gate() {
   const g = t().gate;
@@ -200,13 +200,10 @@ function home() {
   return `
   <section class="hero" id="home">
     <div class="hero__bg">
-      <video class="hero__video" poster="https://pub-e676f29659e544159aac8f00f55e8b73.r2.dev/hero-bare-poster.jpg" autoplay muted playsinline preload="metadata">
-        <source src="https://pub-e676f29659e544159aac8f00f55e8b73.r2.dev/hero-bare.webm" type="video/webm">
-        <source src="https://pub-e676f29659e544159aac8f00f55e8b73.r2.dev/hero-bare.mp4" type="video/mp4">
+      <video class="hero__video" poster="https://pub-e676f29659e544159aac8f00f55e8b73.r2.dev/hero-bare-poster.jpg" autoplay muted playsinline loop preload="metadata">
+        <source src="https://pub-e676f29659e544159aac8f00f55e8b73.r2.dev/hero-bare-hq.webm" type="video/webm">
+        <source src="https://pub-e676f29659e544159aac8f00f55e8b73.r2.dev/hero-bare-hq.mp4" type="video/mp4">
       </video>
-      <img class="hero__logo" src="https://pub-e676f29659e544159aac8f00f55e8b73.r2.dev/hero-logo.png"
-           srcset="https://pub-e676f29659e544159aac8f00f55e8b73.r2.dev/hero-logo.png 1x, https://pub-e676f29659e544159aac8f00f55e8b73.r2.dev/hero-logo%402x.png 2x"
-           alt="${esc(d.company)}">
     </div>
     <div class="hero__wrap">
       <h1 class="display hero__title">${d.hero.headline.map(esc).join('<br>')}</h1>
@@ -434,23 +431,16 @@ function render(force) {
 }
 
 function bind() {
-  // Логотип у герої виринає на LOGO_CUE с ролика. Відео в цей момент ставимо на
-  // паузу й лишаємо застиглим на цьому яскравому кадрі — далі в файлі йде вшите
-  // затемнення, яке нам не потрібне. Рахуємо за часом самого відео, а не
-  // таймером: буферизація не зіб'є момент.
+  // Відео зациклюємо самі, не чекаючи природного кінця файла: на LOOP_CUE
+  // перемотуємо назад на 0, щоб глядач ніколи не побачив вшите в кінець
+  // затемнення. Рахуємо за часом самого відео, а не таймером: буферизація
+  // не зіб'є момент. Атрибут loop на <video> лишається як підстраховка.
   const heroVideo = root.querySelector('.hero__video');
   if (heroVideo) {
-    const hero = heroVideo.closest('.hero');
-    const sync = () => {
-      if (heroVideo.currentTime >= LOGO_CUE) {
-        heroVideo.removeEventListener('timeupdate', sync);
-        heroVideo.pause();
-        hero.classList.add('hero--logo');
-      }
-    };
-    heroVideo.addEventListener('timeupdate', sync);
-    // Якщо автозапуск не спрацював, показуємо логотип на постері.
-    heroVideo.play().catch(() => hero.classList.add('hero--logo'));
+    heroVideo.addEventListener('timeupdate', () => {
+      if (heroVideo.currentTime >= LOOP_CUE) heroVideo.currentTime = 0;
+    });
+    heroVideo.play().catch(() => {});
   }
 
   // шпильки на глобусі: клік на + розкриває/згортає плашку
